@@ -1,0 +1,15 @@
+file: crates/mealplan/src/ideator.rs
+purpose: Defines the `MealIdeator` trait and two concrete implementations: `FixedIdeator` (deterministic, offline) and `SubprocessIdeator` (delegates to a shell command via JSON stdin/stdout). `AnyIdeator` provides static dispatch over both.
+invariants:
+  - `FixedIdeator::propose_day` always returns exactly four meals (one per `Slot`), whose macros sum to the midpoint of each target range.
+  - `slot_share` values sum to 10000 bp across all four slots.
+  - `SubprocessIdeator` returns `MealError::Ideator` on non-zero exit or empty stdout; never panics on subprocess failure.
+external_deps:
+  - serde_json: serializes the agent request payload and deserializes the returned `Vec<Meal>`.
+functions:
+  - name: parse_day
+    signature: pub fn parse_day(json: &str) -> Result<Vec<Meal>, MealError>
+    purpose: Deserializes a JSON array of `Meal` from agent stdout into a typed vec.
+  - name: SubprocessIdeator::new
+    signature: pub const fn new(command: String, system_prompt: String) -> Self
+    purpose: Constructs a `SubprocessIdeator` from an explicit shell command and verbatim system prompt.

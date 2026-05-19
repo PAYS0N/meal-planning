@@ -100,3 +100,28 @@ the loop.
   generated summaries are usable vs. correct-but-useless. Both require
   running real `ctx-access`/`ctx-summarize` tasks with a real
   `CTX_AGENT_CMD`; the stub demo only proved the wiring composes.
+
+## Findings (caged real agent, 2026-05-19)
+
+The open item above is now closed. A **blinded billed Sonnet agent**
+ran inside the CTX cage (no source on disk; only brokered
+`ctx-access`/`ctx-verify`; no CTX context) and implemented the
+`profile edit` subcommand — `ctx-verify mealplan` → `{"status":"pass"}`,
+independently re-verified host-side (CTX ADR-031).
+
+- **The chain-read pattern was tolerable.** The agent completed a
+  multi-file feature (`cli/mod.rs`, `cli/handlers.rs`) reading only via
+  `ctx-access read`; the served chain (summaries + source) was
+  sufficient context.
+- **The source jail held under a real agent**, at a cost of a few
+  turns: it tried `cat`/`wc` (got nothing — the jail), then settled on
+  re-`read`. Pre-empted now by a project `CLAUDE.md`.
+- **Doctrine worked on a cold agent.** With no prior CTX exposure it
+  refactored to the length tiers instead of reaching for
+  `// rationale:`, and recovered correctly from write-requires-prior-
+  read. The lint regime and access invariants are self-evident enough
+  to follow.
+- **Tooling friction:** `ctx-verify` takes a package name, not
+  `--task-id` (the agent assumed parity with `ctx-access`, then
+  self-corrected). Now documented in `CLAUDE.md`; a tolerant flag or
+  clearer error is a candidate improvement.

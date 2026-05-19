@@ -1,0 +1,14 @@
+file: crates/mealplan/src/main.rs
+purpose: Binary entry point that parses CLI args, constructs a `JsonFileStore`, and dispatches to `mealplan::cli::run`, mapping errors to exit codes.
+invariants:
+  - All stdout output is written through the locked handle passed to `run`; no other print-style IO occurs here.
+  - Errors produce exit code 1; success produces exit code 0.
+external_deps:
+  - clap: CLI argument parsing via derived `Parser`.
+functions:
+  - name: fail
+    signature: fn fail(msg: &str, code: u8) -> ExitCode
+    purpose: Writes a message to stderr on a best-effort basis and returns the given exit code.
+  - name: main
+    signature: fn main() -> ExitCode
+    purpose: Parses argv, builds the store, runs the command, and returns the appropriate exit code.

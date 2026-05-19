@@ -1,0 +1,22 @@
+file: crates/mealplan/src/plan.rs
+purpose: Constructs, revises, and evaluates seven-day meal plans against WHO/FAO nutritional targets derived from a user profile.
+invariants:
+  - `WeekPlan.days` always has exactly `DAYS` (7) entries when produced by `generate` or `revise`.
+  - `revise` returns `Err(MealError::Plan)` if the input plan does not have exactly `DAYS` days.
+external_deps:
+functions:
+  - name: generate
+    signature: pub fn generate<I: MealIdeator>(profile: &Profile, ideator: &I, favorites: &[Meal]) -> Result<WeekPlan, MealError>
+    purpose: Produces a fresh 7-day plan by calling the ideator once per day with no feedback.
+  - name: revise
+    signature: pub fn revise<I: MealIdeator>(profile: &Profile, plan: &WeekPlan, feedback: &str, ideator: &I, favorites: &[Meal]) -> Result<WeekPlan, MealError>
+    purpose: Regenerates all 7 days incorporating free-text feedback, rejecting plans that are not exactly 7 days.
+  - name: report
+    signature: pub fn report(profile: &Profile, plan: &WeekPlan) -> Vec<GuidelineReport>
+    purpose: Returns one `GuidelineReport` per day evaluating actual macros against computed targets.
+  - name: totals
+    signature: pub fn totals(&self) -> Macros
+    purpose: Sums macros across all meals in a `DayPlan`.
+  - name: energy
+    signature: pub fn energy(&self) -> Kcal
+    purpose: Returns modelled kilocalorie total for the day.

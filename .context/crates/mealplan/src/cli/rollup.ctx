@@ -1,0 +1,10 @@
+directory: crates/mealplan/src/cli
+summary: Provides the complete CLI surface for the meal planner: argument parsing, command dispatch, and text rendering. The public entry point is `run` in `mod.rs`; all output flows through a `W: Write` sink, making the CLI fully testable without stdout. Handlers delegate to the `service` layer and use `render` for formatted plan output.
+children:
+  - mod.rs: Entry point — clap schema, ideator construction, and top-level command dispatch.
+  - handlers.rs: Per-subcommand dispatch functions bridging parsed CLI args to service calls.
+  - render.rs: WeekPlan-to-text formatter consumed by handlers when displaying plan results.
+key_invariants:
+  - All output is written through the caller-supplied `W: Write`; no direct stdout/stderr calls anywhere in the subtree.
+  - All public functions return `Result<(), MealError>`; no panics on bad input.
+intent_divergence: No intent.md present; intent cannot be verified.

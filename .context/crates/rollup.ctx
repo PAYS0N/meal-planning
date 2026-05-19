@@ -1,0 +1,7 @@
+directory: crates
+summary: The `crates` workspace root hosts the `mealplan` crate, which is the sole production library and binary in this repository. Dependents get a meal-planning engine with profile management, WHO/FAO nutrition targets, plan generation, shopping list aggregation, and JSON/memory persistence, all backed by integer-only arithmetic.
+children:
+  - mealplan: The meal-planning library and CLI; the entire functional surface of this workspace.
+key_invariants:
+  - All numeric computation across the workspace is integer-only; no floating-point types are used.
+  - All public APIs return `Result<_, MealError>`; no panics on bad input.

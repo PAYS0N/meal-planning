@@ -1,0 +1,6 @@
+file: crates/mealplan/tests/units_guidelines.rs
+purpose: Integration tests verifying integer fixed-point arithmetic, BMR/TDEE calculations, Atwater energy math, and guideline target/evaluation logic against a canonical male profile.
+invariants:
+  - All assertions use exact integer equality; no floating-point tolerance.
+external_deps:
+functions:

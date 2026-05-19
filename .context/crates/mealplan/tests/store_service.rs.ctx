@@ -1,0 +1,7 @@
+file: crates/mealplan/tests/store_service.rs
+purpose: Integration tests covering both store implementations (MemStore, JsonFileStore) and the full service lifecycle from profile setup through shopping list generation.
+invariants:
+  - JsonFileStore returns AppState::default() when the backing file does not exist.
+  - full_service_lifecycle runs all mutations in sequence; each assertion depends on prior steps.
+external_deps:
+functions:

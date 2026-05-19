@@ -1,0 +1,20 @@
+file: crates/mealplan/src/guidelines.rs
+purpose: Implements WHO/FAO-based daily nutrient targets derived from a user profile and scores a day's macro totals against those targets. Energy is estimated via integer Mifflin-St Jeor BMR scaled by an activity factor; macronutrient ranges are hardcoded energy-fraction bands.
+invariants:
+  - Protein band is 10–15% E, fat 15–30% E, carbs 55–75% E; fiber_min is 25 g; sodium_max is 2000 mg.
+  - `score` in `GuidelineReport` is 0 iff energy matches target exactly and all ranged nutrients are within bounds.
+external_deps:
+  - crate::units: `Bp` (basis-point arithmetic), `Kcal`, `Mg`, `div_round` for integer rounding.
+functions:
+  - name: bmr
+    signature: pub fn bmr(profile: &Profile) -> Kcal
+    purpose: Computes basal metabolic rate via integer Mifflin-St Jeor, multiplying through by 4 to handle the 6.25 coefficient before rounding back.
+  - name: tdee
+    signature: pub fn tdee(profile: &Profile) -> Kcal
+    purpose: Returns total daily energy expenditure as BMR scaled by the profile's activity factor.
+  - name: compute_targets
+    signature: pub fn compute_targets(profile: &Profile) -> Targets
+    purpose: Derives the full `Targets` struct (energy, macro ranges, fiber floor, sodium ceiling) from a profile.
+  - name: evaluate
+    signature: pub fn evaluate(totals: &Macros, t: &Targets) -> GuidelineReport
+    purpose: Scores a day's macro totals against precomputed targets, producing per-nutrient statuses and a scalar penalty.

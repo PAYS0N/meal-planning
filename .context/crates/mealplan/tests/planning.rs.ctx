@@ -1,0 +1,6 @@
+file: crates/mealplan/tests/planning.rs
+purpose: Integration tests covering the full ideator→plan→shopping pipeline, guideline compliance, JSON parsing, and subprocess ideator round-trip.
+invariants:
+  - All tests use a fixed 30-year-old male profile (80 kg, 180 cm, moderate activity).
+external_deps:
+functions:

@@ -1,0 +1,34 @@
+file: crates/mealplan/src/service.rs
+purpose: Public task surface over a Store and MealIdeator. Provides CRUD for profiles, plan generation/revision, favorites management, and shopping list derivation.
+invariants:
+  - Every mutating function loads, modifies, and saves state atomically within a single load/save cycle.
+  - generate() and revise() require a profile to be set; both return MealError::NoProfile otherwise.
+external_deps:
+functions:
+  - name: set_profile
+    signature: pub fn set_profile<S: Store>(store: &S, profile: Profile) -> Result<(), MealError>
+    purpose: Persists profile, replacing any previous one.
+  - name: get_profile
+    signature: pub fn get_profile<S: Store>(store: &S) -> Result<Profile, MealError>
+    purpose: Returns the stored profile or MealError::NoProfile if none is set.
+  - name: generate
+    signature: pub fn generate<S: Store, I: MealIdeator>(store: &S, ideator: &I) -> Result<WeekPlan, MealError>
+    purpose: Generates a new WeekPlan from the current profile and appends it to saved plans.
+  - name: latest_plan
+    signature: pub fn latest_plan<S: Store>(store: &S) -> Result<WeekPlan, MealError>
+    purpose: Returns the most recently saved plan or MealError::Plan if none exists.
+  - name: revise
+    signature: pub fn revise<S: Store, I: MealIdeator>(store: &S, ideator: &I, feedback: &str) -> Result<WeekPlan, MealError>
+    purpose: Revises the latest plan using feedback, appends the result, and returns it.
+  - name: add_favorite
+    signature: pub fn add_favorite<S: Store>(store: &S, day: usize, slot_index: usize) -> Result<Meal, MealError>
+    purpose: Saves the meal at the given day/slot of the latest plan as a favorite.
+  - name: favorites
+    signature: pub fn favorites<S: Store>(store: &S) -> Result<Vec<Meal>, MealError>
+    purpose: Returns all saved favorite meals.
+  - name: shopping_list
+    signature: pub fn shopping_list<S: Store>(store: &S) -> Result<Vec<ShoppingItem>, MealError>
+    purpose: Derives and returns the aggregated shopping list for the latest plan.
+  - name: snapshot
+    signature: pub fn snapshot<S: Store>(store: &S) -> Result<AppState, MealError>
+    purpose: Returns the raw AppState; used by the CLI's profile-show command.

@@ -10,3 +10,4 @@ Cargo.lock.bak
 # intent.md) ARE committed.
 .context/.cache/
 .context/.reports/
+.context/.manifest

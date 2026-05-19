@@ -1,0 +1,7 @@
+directory: .
+summary: Repository root for a meal-planning workspace. The sole functional deliverable is the `mealplan` crate, providing a meal-planning engine, CLI, nutrition targeting, and persistence — all via integer arithmetic and typed error returns.
+children:
+  - crates: Houses the `mealplan` production library and binary; the entire functional surface of the repository.
+key_invariants:
+  - All numeric computation is integer-only; no floating-point types anywhere in the workspace.
+  - All public APIs return `Result<_, MealError>`; no panics on bad input.

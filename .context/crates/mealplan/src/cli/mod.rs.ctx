@@ -1,0 +1,20 @@
+file: crates/mealplan/src/cli/mod.rs
+purpose: Defines the clap CLI structure for the meal planner and dispatches parsed commands to service handlers via `run`. Constructs the ideator backend and delegates subcommand execution to `handlers`.
+invariants:
+  - All output is written through the provided `W: Write`; no direct `println!` calls.
+  - `--ideator agent` requires `CTX_AGENT_CMD` env var and a readable `{prompts_dir}/meal-ideator.md`.
+external_deps:
+  - clap: argv parsing and subcommand dispatch.
+functions:
+  - name: state_path
+    signature: pub fn state_path(&self) -> std::path::PathBuf
+    purpose: Returns the configured state-file path as a `PathBuf`.
+  - name: build_profile
+    signature: pub(crate) fn build_profile(args: &ProfileArgs) -> Result<Profile, MealError>
+    purpose: Validates and constructs a `Profile` from parsed `profile set` arguments.
+  - name: build_ideator
+    signature: fn build_ideator(kind: &str, prompts_dir: &str) -> Result<AnyIdeator, MealError>
+    purpose: Instantiates the requested ideator backend (`fixed` or `agent`).
+  - name: run
+    signature: pub fn run<S: Store, W: Write>(store: &S, cli: &Cli, out: &mut W) -> Result<(), MealError>
+    purpose: Builds the ideator and dispatches the parsed command to the appropriate handler.

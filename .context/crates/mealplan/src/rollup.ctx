@@ -1,0 +1,20 @@
+directory: crates/mealplan/src
+summary: Root of the `mealplan` crate, providing a complete meal-planning library and binary. The library exposes profile management, WHO/FAO-based nutrition targets, meal ideation (fixed or subprocess), 7-day plan generation/revision, shopping list aggregation, and a file/memory store — all built on strictly integer arithmetic. The binary entry point wires these together behind a `cli::run` function.
+children:
+  - cli/: Full CLI surface (arg parsing, dispatch, text rendering) over the service layer.
+  - lib.rs: Module declarations; enforces the no-floating-point constraint crate-wide.
+  - main.rs: Binary entry point; maps service errors to exit codes and routes stdout through a locked handle.
+  - service.rs: Orchestration layer — the only code that combines store, ideator, and plan/profile modules.
+  - plan.rs: 7-day plan construction, revision, and per-day guideline evaluation.
+  - guidelines.rs: WHO/FAO target derivation and macro scoring against those targets.
+  - ideator.rs: `MealIdeator` trait plus fixed and subprocess-backed implementations.
+  - store.rs: `Store` trait with JSON-file and in-memory backends for `AppState` persistence.
+  - profile.rs: User profile with construction-time physiological validation.
+  - food.rs: Core data model — macros, slots, ingredients, meals, and energy calculation.
+  - shopping.rs: Ingredient aggregation from a `WeekPlan` into a deduplicated shopping list.
+  - units.rs: Integer/fixed-point primitives (`Kcal`, `Mg`, `Bp`) used by all numeric modules.
+  - error.rs: Typed `MealError` enum covering all failure modes across the crate.
+key_invariants:
+  - No floating-point arithmetic anywhere in the crate; all numeric computation uses `Kcal`, `Mg`, `Bp`, and `div_round`.
+  - All public functions return `Result<_, MealError>`; no panics on bad input or missing state.
+  - `WeekPlan` produced by `plan::generate` or `plan::revise` always contains exactly 7 days.

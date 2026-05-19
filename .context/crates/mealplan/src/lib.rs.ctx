@@ -1,0 +1,6 @@
+file: crates/mealplan/src/lib.rs
+purpose: Root of the `mealplan` crate; declares all public modules for a CLI meal planner whose nutrition math is strictly integer/fixed-point.
+invariants:
+  - No floating-point arithmetic anywhere in the crate; all energy, mass, and ratio values use integer/fixed-point types from `units`.
+external_deps:
+functions:

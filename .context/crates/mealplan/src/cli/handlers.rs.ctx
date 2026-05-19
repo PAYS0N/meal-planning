@@ -1,0 +1,17 @@
+file: crates/mealplan/src/cli/handlers.rs
+purpose: One thin dispatch function per CLI subcommand group, delegating to `service` and writing formatted output to a `Write` sink.
+invariants:
+external_deps:
+functions:
+  - name: run_profile
+    signature: pub fn run_profile<S: Store, W: Write>(store: &S, cmd: &ProfileCmd, out: &mut W) -> Result<(), MealError>
+    purpose: Dispatches Set/Show profile subcommands, persisting or printing the user profile.
+  - name: run_plan
+    signature: pub fn run_plan<S: Store, W: Write>(store: &S, ideator: &AnyIdeator, cmd: &PlanCmd, out: &mut W) -> Result<(), MealError>
+    purpose: Dispatches Generate/Show/Revise plan subcommands and renders the resulting plan with profile context.
+  - name: run_favorite
+    signature: pub fn run_favorite<S: Store, W: Write>(store: &S, cmd: &FavCmd, out: &mut W) -> Result<(), MealError>
+    purpose: Dispatches Add/List favorite subcommands, printing the affected or all favorited meals.
+  - name: run_shopping
+    signature: pub fn run_shopping<S: Store, W: Write>(store: &S, out: &mut W) -> Result<(), MealError>
+    purpose: Writes the shopping list derived from the latest plan, one item with gram weight per line.

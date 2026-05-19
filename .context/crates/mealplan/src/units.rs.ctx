@@ -1,0 +1,39 @@
+file: crates/mealplan/src/units.rs
+purpose: Defines integer/fixed-point quantity types (Kcal, Mg, Bp) for energy, mass, and ratios with no floating-point arithmetic. All scaling uses `div_round`, which rounds half away from zero.
+invariants:
+  - `div_round` returns 0 when `den == 0` or when the result overflows i64.
+  - All arithmetic on Kcal and Mg uses saturating operations; no panics on overflow.
+  - Bp(10_000) represents 100%; `Bp::ratio` returns Bp(0) when `whole == 0`.
+external_deps:
+  - serde: transparent serialization for all three newtype wrappers.
+functions:
+  - name: div_round
+    signature: pub(crate) fn div_round(num: i64, den: i64) -> i64
+    purpose: Integer division rounding half away from zero, computed in i128 to avoid overflow.
+  - name: Kcal::get
+    signature: pub const fn get(self) -> i64
+    purpose: Returns the raw kilocalorie value.
+  - name: Kcal::add
+    signature: pub const fn add(self, other: Self) -> Self
+    purpose: Saturating addition of two Kcal values.
+  - name: Kcal::sum
+    signature: pub fn sum<I: IntoIterator<Item = Self>>(iter: I) -> Self
+    purpose: Saturating fold over an iterator of Kcal values.
+  - name: Kcal::abs_diff
+    signature: pub const fn abs_diff(self, other: Self) -> Self
+    purpose: Absolute difference between two Kcal values using saturating arithmetic.
+  - name: Mg::from_grams
+    signature: pub const fn from_grams(grams: i64) -> Self
+    purpose: Constructs Mg from whole grams (saturating multiply by 1000).
+  - name: Mg::to_grams_round
+    signature: pub fn to_grams_round(self) -> i64
+    purpose: Converts milligrams to whole grams, rounded half away from zero.
+  - name: Mg::times
+    signature: pub const fn times(self, n: i64) -> Self
+    purpose: Scales a mass by an integer count using saturating multiplication.
+  - name: Bp::of
+    signature: pub fn of(self, value: i64) -> i64
+    purpose: Applies this basis-point fraction to a value, returning the scaled result rounded.
+  - name: Bp::ratio
+    signature: pub fn ratio(part: i64, whole: i64) -> Self
+    purpose: Computes part/whole as basis points, rounded; returns Bp(0) if whole is zero or result overflows i32.

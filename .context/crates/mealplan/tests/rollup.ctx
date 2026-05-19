@@ -1,0 +1,9 @@
+directory: crates/mealplan/tests
+summary: End-to-end integration test suite for the mealplan crate, covering three orthogonal slices: numeric/guideline correctness, store and service lifecycle, and the full ideator→plan→shopping pipeline. No unit tests live here; every test exercises multiple crate layers together.
+children:
+  - planning.rs: Pipeline integration — ideator, plan construction, shopping list, and subprocess round-trip.
+  - store_service.rs: Store correctness (MemStore, JsonFileStore) and full service lifecycle sequencing.
+  - units_guidelines.rs: Numeric contract verification — fixed-point arithmetic, BMR/TDEE, Atwater, and guideline evaluation.
+key_invariants:
+  - All tests share a canonical 30-year-old male profile (80 kg, 180 cm, moderate activity).
+  - Numeric assertions use exact integer equality throughout; no floating-point tolerance anywhere in the suite.

@@ -1,0 +1,20 @@
+file: crates/mealplan/src/profile.rs
+purpose: Defines the user nutritional profile (age, sex, weight, height, activity, allergies, restrictions) with construction-time validation and dietary exclusion lookup.
+invariants:
+  - allergies and restrictions are always trimmed and lowercased.
+  - validate() rejects age outside 1–120, weight outside 1–500 kg, height outside 30–275 cm.
+external_deps:
+  - serde: serialization of Profile, Sex, and Activity for persistence.
+functions:
+  - name: Activity::factor_bp
+    signature: pub const fn factor_bp(self) -> Bp
+    purpose: Returns the TDEE multiplier for the activity level as basis points.
+  - name: Profile::new
+    signature: pub fn new(age_years: u32, sex: Sex, weight_kg: i64, height_cm: i64, activity: Activity, allergies: &[String], restrictions: &[String]) -> Result<Self, MealError>
+    purpose: Constructs a Profile, normalizing strings and validating physiological bounds.
+  - name: Profile::validate
+    signature: pub fn validate(&self) -> Result<(), MealError>
+    purpose: Checks age, weight, and height against physiological bounds, returning MealError::Profile on failure.
+  - name: Profile::excludes
+    signature: pub fn excludes(&self, term: &str) -> bool
+    purpose: Returns true if term matches any allergy or restriction (case-insensitive).

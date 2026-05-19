@@ -1,0 +1,15 @@
+file: crates/mealplan/src/store.rs
+purpose: Defines the `Store` trait and two implementations — `JsonFileStore` (file-backed) and `MemStore` (in-memory) — for loading and saving the complete `AppState` document.
+invariants:
+  - `JsonFileStore::load` returns `AppState::default()` when the file does not exist; never errors on absence.
+  - `JsonFileStore::save` creates parent directories before writing.
+  - `MemStore` never returns an error from `load` or `save`.
+external_deps:
+  - serde_json: JSON serialization of `AppState` for `JsonFileStore`.
+functions:
+  - name: JsonFileStore::new
+    signature: pub const fn new(path: PathBuf) -> Self
+    purpose: Constructs a `JsonFileStore` targeting the given path.
+  - name: MemStore::new
+    signature: pub fn new() -> Self
+    purpose: Constructs an empty in-memory store.

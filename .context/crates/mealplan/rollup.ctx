@@ -1,0 +1,9 @@
+directory: crates/mealplan
+summary: The `mealplan` crate delivers a self-contained meal-planning library and CLI binary. It covers profile management, WHO/FAO nutrition targets, meal ideation, 7-day plan generation/revision, shopping list aggregation, and JSON/memory persistence — all on strictly integer arithmetic. The integration test suite validates numeric contracts, store/service lifecycle, and the full ideator-to-shopping pipeline.
+children:
+  - src/: Library and binary implementation; public surface is the service layer, CLI, and typed error enum.
+  - tests/: End-to-end tests exercising cross-layer correctness across numeric, store, and planning slices.
+key_invariants:
+  - No floating-point arithmetic anywhere; all numeric values use `Kcal`, `Mg`, `Bp`, and `div_round`.
+  - All public functions return `Result<_, MealError>`; no panics on bad input or missing state.
+  - `WeekPlan` always contains exactly 7 days.

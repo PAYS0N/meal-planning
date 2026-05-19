@@ -1,0 +1,7 @@
+file: crates/mealplan/src/error.rs
+purpose: Defines the exhaustive typed error enum `MealError` for the mealplan library, covering profile validation, storage, codec, ideation, planning, and missing-profile failures.
+invariants:
+  - All variants carry a `String` message except `NoProfile`, which is a unit variant with a fixed message.
+external_deps:
+  - thiserror: derives `std::error::Error` and `Display` for `MealError`.
+functions:

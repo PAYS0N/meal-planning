@@ -1,0 +1,13 @@
+file: crates/mealplan/src/cli/render.rs
+purpose: Renders a WeekPlan as human-readable text, one line per day showing kcal, target, score, and per-nutrient guideline status.
+invariants:
+  - Day lines are 1-indexed (idx + 1) in output.
+  - Writer errors are mapped to MealError::Store.
+external_deps:
+functions:
+  - name: werr
+    signature: pub fn werr(e: &std::io::Error) -> MealError
+    purpose: Converts a std::io::Error into MealError::Store for use in write error paths.
+  - name: render_plan
+    signature: pub fn render_plan<W: Write>(out: &mut W, profile: &Profile, plan: &WeekPlan) -> Result<(), MealError>
+    purpose: Writes one guideline summary line per day of the plan to the given writer.

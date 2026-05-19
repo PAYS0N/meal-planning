@@ -1,0 +1,30 @@
+file: crates/mealplan/src/food.rs
+purpose: Defines the core food data model: macronutrient bundles (`Macros`), meal slots (`Slot`), ingredients, and meals with energy calculation via integer Atwater factors.
+invariants:
+  - Energy is computed as (4*protein + 4*carbs + 9*fat) mg / 1000, rounded; fiber and sodium contribute zero energy.
+  - All macro arithmetic uses saturating addition on `Mg` values.
+external_deps:
+  - serde: serialization for all public types.
+  - crate::units: `Mg`, `Kcal`, and `div_round` for unit-typed arithmetic.
+functions:
+  - name: Macros::add
+    signature: pub const fn add(self, other: Self) -> Self
+    purpose: Component-wise saturating sum of two macro bundles.
+  - name: Macros::sum
+    signature: pub fn sum<I: IntoIterator<Item = Self>>(iter: I) -> Self
+    purpose: Folds an iterator of `Macros` into a single bundle via `add`.
+  - name: Macros::energy
+    signature: pub fn energy(self) -> Kcal
+    purpose: Returns modelled food energy using integer Atwater factors.
+  - name: Slot::all
+    signature: pub const fn all() -> [Self; 4]
+    purpose: Returns all four slots in day order.
+  - name: Slot::label
+    signature: pub const fn label(self) -> &'static str
+    purpose: Returns the lowercase string label for a slot.
+  - name: Meal::totals
+    signature: pub fn totals(&self) -> Macros
+    purpose: Sums macros across all ingredients in the meal.
+  - name: Meal::energy
+    signature: pub fn energy(&self) -> Kcal
+    purpose: Returns modelled energy for the meal via `totals().energy()`.

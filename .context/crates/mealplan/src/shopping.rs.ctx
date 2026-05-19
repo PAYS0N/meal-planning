@@ -1,0 +1,14 @@
+file: crates/mealplan/src/shopping.rs
+purpose: Aggregates all ingredients across a WeekPlan into a deduplicated, sorted shopping list, summing quantities by case-insensitive ingredient name.
+invariants:
+  - Output is sorted by lowercase ingredient name (BTreeMap key order).
+  - Names are deduplicated case-insensitively; the first spelling encountered is preserved as the display name.
+  - Ingredient names are trimmed of whitespace before keying and storing.
+external_deps:
+functions:
+  - name: aggregate
+    signature: pub fn aggregate(plan: &WeekPlan) -> Vec<ShoppingItem>
+    purpose: Collapses all ingredients in the plan into one ShoppingItem per distinct name with summed quantities.
+  - name: grams
+    signature: pub fn grams(&self) -> i64
+    purpose: Returns the item's total quantity converted to whole grams, rounded.
