@@ -84,6 +84,32 @@ pub(crate) struct ProfileArgs {
     restrictions: Vec<String>,
 }
 
+/// Flags for `profile edit`; all fields optional — omitted fields keep their current value.
+#[derive(Debug, Args)]
+pub(crate) struct EditProfileArgs {
+    /// Age in years.
+    #[arg(long)]
+    age: Option<u32>,
+    /// `male` or `female`.
+    #[arg(long)]
+    sex: Option<String>,
+    /// Body mass, kilograms.
+    #[arg(long)]
+    weight_kg: Option<i64>,
+    /// Height, centimetres.
+    #[arg(long)]
+    height_cm: Option<i64>,
+    /// sedentary|light|moderate|active|very-active.
+    #[arg(long)]
+    activity: Option<String>,
+    /// Allergen to exclude (repeatable; replaces the list when any are supplied).
+    #[arg(long = "allergy")]
+    allergies: Vec<String>,
+    /// Restriction tag (repeatable; replaces the list when any are supplied).
+    #[arg(long = "restrict")]
+    restrictions: Vec<String>,
+}
+
 /// Profile subcommands.
 #[derive(Debug, Subcommand)]
 pub(crate) enum ProfileCmd {
@@ -92,6 +118,12 @@ pub(crate) enum ProfileCmd {
         /// The profile fields.
         #[command(flatten)]
         args: ProfileArgs,
+    },
+    /// Edit individual fields of the current profile.
+    Edit {
+        /// The fields to change.
+        #[command(flatten)]
+        args: EditProfileArgs,
     },
     /// Show the current profile.
     Show,
@@ -129,7 +161,7 @@ pub(crate) enum FavCmd {
 }
 
 /// Map a `--sex` string to [`Sex`].
-fn parse_sex(s: &str) -> Result<Sex, MealError> {
+pub(super) fn parse_sex(s: &str) -> Result<Sex, MealError> {
     match s.trim().to_lowercase().as_str() {
         "male" => Ok(Sex::Male),
         "female" => Ok(Sex::Female),
@@ -138,7 +170,7 @@ fn parse_sex(s: &str) -> Result<Sex, MealError> {
 }
 
 /// Map an `--activity` string to [`Activity`].
-fn parse_activity(s: &str) -> Result<Activity, MealError> {
+pub(super) fn parse_activity(s: &str) -> Result<Activity, MealError> {
     match s.trim().to_lowercase().as_str() {
         "sedentary" => Ok(Activity::Sedentary),
         "light" => Ok(Activity::Light),
