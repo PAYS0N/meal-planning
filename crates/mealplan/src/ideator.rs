@@ -185,6 +185,13 @@ pub enum AnyIdeator {
     Subprocess(SubprocessIdeator),
 }
 
+impl Default for AnyIdeator {
+    /// Returns the deterministic offline ideator as the default.
+    fn default() -> Self {
+        Self::Fixed(FixedIdeator)
+    }
+}
+
 impl MealIdeator for AnyIdeator {
     fn propose_day(&self, req: &DayRequest) -> Result<Vec<Meal>, MealError> {
         match self {

@@ -15,6 +15,17 @@ pub enum Sex {
     Female,
 }
 
+impl Sex {
+    /// Returns a short display string for this sex.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Male => "Male",
+            Self::Female => "Female",
+        }
+    }
+}
+
 /// Physical activity level (selects the TDEE multiplier).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -41,6 +52,18 @@ impl Activity {
             Self::Moderate => Bp(15_500),
             Self::Active => Bp(17_250),
             Self::VeryActive => Bp(19_000),
+        }
+    }
+
+    /// Returns a short display string for this activity level.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Sedentary => "Sedentary",
+            Self::Light => "Light",
+            Self::Moderate => "Moderate",
+            Self::Active => "Active",
+            Self::VeryActive => "Very Active",
         }
     }
 }

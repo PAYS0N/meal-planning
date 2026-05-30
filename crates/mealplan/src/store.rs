@@ -60,6 +60,27 @@ impl JsonFileStore {
     }
 }
 
+/// Resolves the default data-file path.
+///
+/// Uses `MEALPLAN_DATA` env var when set; otherwise `$HOME/.mealplan/data.json`.
+fn default_store_path() -> PathBuf {
+    if let Ok(val) = std::env::var("MEALPLAN_DATA") {
+        return PathBuf::from(val);
+    }
+    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_owned());
+    let mut p = PathBuf::from(home);
+    p.push(".mealplan");
+    p.push("data.json");
+    p
+}
+
+impl Default for JsonFileStore {
+    /// Constructs a store at the default path (`MEALPLAN_DATA` or `~/.mealplan/data.json`).
+    fn default() -> Self {
+        Self::new(default_store_path())
+    }
+}
+
 impl Store for JsonFileStore {
     fn load(&self) -> Result<AppState, MealError> {
         if !self.path.exists() {

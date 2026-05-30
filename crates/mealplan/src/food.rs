@@ -80,6 +80,17 @@ impl Slot {
             Self::Snack => "snack",
         }
     }
+
+    /// Title-case display string.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Breakfast => "Breakfast",
+            Self::Lunch => "Lunch",
+            Self::Dinner => "Dinner",
+            Self::Snack => "Snack",
+        }
+    }
 }
 
 /// One ingredient as used in a meal: a quantity and its absolute
