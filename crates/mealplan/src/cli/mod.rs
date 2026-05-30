@@ -161,7 +161,7 @@ pub(crate) enum FavCmd {
 }
 
 /// Map a `--sex` string to [`Sex`].
-pub(super) fn parse_sex(s: &str) -> Result<Sex, MealError> {
+pub(crate) fn parse_sex(s: &str) -> Result<Sex, MealError> {
     match s.trim().to_lowercase().as_str() {
         "male" => Ok(Sex::Male),
         "female" => Ok(Sex::Female),
@@ -170,7 +170,7 @@ pub(super) fn parse_sex(s: &str) -> Result<Sex, MealError> {
 }
 
 /// Map an `--activity` string to [`Activity`].
-pub(super) fn parse_activity(s: &str) -> Result<Activity, MealError> {
+pub(crate) fn parse_activity(s: &str) -> Result<Activity, MealError> {
     match s.trim().to_lowercase().as_str() {
         "sedentary" => Ok(Activity::Sedentary),
         "light" => Ok(Activity::Light),
@@ -204,7 +204,7 @@ pub(crate) fn build_profile(args: &ProfileArgs) -> Result<Profile, MealError> {
 ///
 /// [`MealError::Ideator`] if `agent` is selected but `CTX_AGENT_CMD` or
 /// the prompt file is unavailable.
-fn build_ideator(kind: &str, prompts_dir: &str) -> Result<AnyIdeator, MealError> {
+pub(crate) fn build_ideator(kind: &str, prompts_dir: &str) -> Result<AnyIdeator, MealError> {
     match kind {
         "fixed" => Ok(AnyIdeator::Fixed(FixedIdeator)),
         "agent" => {

@@ -12,6 +12,7 @@
 pub mod cli;
 pub mod error;
 pub mod food;
+pub mod gui;
 pub mod guidelines;
 pub mod ideator;
 pub mod plan;
