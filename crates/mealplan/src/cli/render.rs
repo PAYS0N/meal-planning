@@ -7,7 +7,7 @@
 use eframe::egui;
 
 use crate::food::Meal;
-use crate::ideator::AnyIdeator;
+use crate::ideator::{AnyIdeator, FixedIdeator, SubprocessIdeator};
 use crate::plan::WeekPlan;
 use crate::profile::{Activity, Sex};
 use crate::service;
@@ -15,6 +15,30 @@ use crate::shopping::ShoppingItem;
 use crate::store::JsonFileStore;
 
 use super::Tab;
+
+/// Resolve the meal-ideator prompt file: `$MEALPLAN_PROMPTS_DIR/meal-ideator.md`
+/// or `prompts/meal-ideator.md` relative to the working directory.
+fn ideator_prompt_path() -> std::path::PathBuf {
+    std::env::var("MEALPLAN_PROMPTS_DIR")
+        .map_or_else(
+            |_| std::path::PathBuf::from("prompts"),
+            std::path::PathBuf::from,
+        )
+        .join("meal-ideator.md")
+}
+
+/// Build the active ideator.
+///
+/// Uses `SubprocessIdeator` when `CTX_AGENT_CMD` is set and the prompt file
+/// is readable; falls back to the deterministic `FixedIdeator` otherwise.
+fn build_ideator() -> AnyIdeator {
+    std::env::var("CTX_AGENT_CMD").map_or(AnyIdeator::Fixed(FixedIdeator), |cmd| {
+        std::fs::read_to_string(ideator_prompt_path())
+            .map_or(AnyIdeator::Fixed(FixedIdeator), |prompt| {
+                AnyIdeator::Subprocess(SubprocessIdeator::new(cmd, prompt))
+            })
+    })
+}
 
 /// All mutable runtime state for the meal-planner window.
 pub(in crate::gui) struct GuiState {
@@ -58,7 +82,7 @@ impl GuiState {
         let mut s = Self {
             tab: Tab::default(),
             store: JsonFileStore::default(),
-            ideator: AnyIdeator::default(),
+            ideator: build_ideator(),
             status: None,
             status_is_error: false,
             prof_age: String::new(),
